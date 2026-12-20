@@ -1,5 +1,16 @@
 # DialogKit
 
+[![CI](https://github.com/floriankraemer/godot-dialog-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/floriankraemer/godot-dialog-kit/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/floriankraemer/godot-dialog-kit/badges/tests.json)](https://github.com/floriankraemer/godot-dialog-kit/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/floriankraemer/godot-dialog-kit/badges/coverage.json)](https://github.com/floriankraemer/godot-dialog-kit/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/floriankraemer/godot-dialog-kit/graph/badge.svg)](https://codecov.io/gh/floriankraemer/godot-dialog-kit)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=floriankraemer_godot-dialog-kit&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=floriankraemer_godot-dialog-kit)
+[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=floriankraemer_godot-dialog-kit&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=floriankraemer_godot-dialog-kit)
+[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=floriankraemer_godot-dialog-kit&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=floriankraemer_godot-dialog-kit)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=floriankraemer_godot-dialog-kit&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=floriankraemer_godot-dialog-kit)
+[![CodeQL](https://github.com/floriankraemer/godot-dialog-kit/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/floriankraemer/godot-dialog-kit/actions/workflows/codeql.yml)
+[![License](https://img.shields.io/github/license/floriankraemer/godot-dialog-kit)](LICENSE)
+
 DialogKit is an NPC dialog toolkit for Godot 4.8, written in C#. It does not assume a particular game. Quests, inventory and other game systems stay in your game and connect to the toolkit through small interfaces.
 
 ## What it does

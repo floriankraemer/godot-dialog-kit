@@ -1,11 +1,100 @@
-name: ci
-on: [push, pull_request]
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write   # publish the badge data to the `badges` branch
+      id-token: write   # Codecov upload via OIDC (no token secret)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}   # SonarCloud analysis runs only when this secret is set (not on fork PRs)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 10.0.x
-      - run: dotnet test tests/DialogKit.Tests
+
+      # Coverage is measured for the pure C# layers (xUnit); the Godot and Editor layers, demo and tools are
+      # verified by the headless Godot test scene (tests/godot), not by these unit tests.
+      - name: SonarCloud begin
+        if: runner.os == 'Linux' && env.SONAR_TOKEN != ''
+        continue-on-error: true   # a SonarCloud outage must not fail the build
+        run: |
+          dotnet tool install --global dotnet-sonarscanner
+          dotnet sonarscanner begin /k:"floriankraemer_godot-dialog-kit" /o:"floriankraemer" \
+            /d:sonar.host.url="https://sonarcloud.io" /d:sonar.token="${SONAR_TOKEN}" \
+            /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml" \
+            /d:sonar.cs.vstest.reportsPaths="TestResults/*.trx" \
+            /d:sonar.coverage.exclusions="addons/dialogkit/Godot/**,addons/dialogkit/Editor/**,addons/dialogkit/*.cs,demo/**,tools/**,tests/**,mcp-server/**"
+
+      # The Godot project (add-on Godot/Editor layers and demo) builds against Godot.NET.Sdk from NuGet; no Godot binary needed.
+      - name: Build
+        run: |
+          dotnet build DialogKit.csproj
+          dotnet build mcp-server/DialogKit.Mcp
+          dotnet build tests/DialogKit.Tests
+
+      # Coverage (coverlet) is collected on Ubuntu only; it covers the pure add-on layers compiled into the test assembly.
+      - name: Test
+        shell: bash
+        run: |
+          coverage=()
+          if [ "${{ runner.os }}" = "Linux" ]; then coverage=(--collect "XPlat Code Coverage" --settings tests/DialogKit.Tests/coverage.runsettings); fi
+          dotnet test tests/DialogKit.Tests --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults "${coverage[@]}"
+
+      - name: SonarCloud end
+        if: always() && runner.os == 'Linux' && env.SONAR_TOKEN != ''
+        continue-on-error: true
+        run: dotnet sonarscanner end /d:sonar.token="${SONAR_TOKEN}"
+
+      - name: Upload coverage to Codecov
+        if: always() && runner.os == 'Linux' && github.event.pull_request.head.repo.fork != true
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        with:
+          use_oidc: true
+          files: TestResults/**/coverage.cobertura.xml
+          disable_search: true
+          fail_ci_if_error: false
+
+      # Badge data (shields.io endpoint JSON) computed from this run's results; published to the `badges` branch on pushes to main.
+      - name: Badge data
+        if: always() && runner.os == 'Linux'
+        run: python3 .github/scripts/badges.py TestResults badges >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish badges
+        if: always() && runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd badges
+          git init -q -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Badges for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults
