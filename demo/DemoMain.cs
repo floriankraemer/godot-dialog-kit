@@ -1,9 +1,10 @@
 using System.Collections.Generic;
-using DemoGame;
 using DialogKit.GodotAdapters;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
+
+namespace DemoGame;
 
 /// <summary>
 /// Demo scene root. Shows how a game wires DialogKit: it owns a <see cref="GameHost"/> (content, localization,
