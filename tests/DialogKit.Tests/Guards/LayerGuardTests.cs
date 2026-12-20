@@ -7,7 +7,7 @@ using Xunit;
 namespace DialogKit.Tests.Guards;
 
 /// <summary>Architecture rules enforced as tests: pure layers stay Godot-free and nothing names a specific game.</summary>
-public class LayerGuardTests
+public partial class LayerGuardTests
 {
     private static readonly string[] PureLayers = { "Core", "Serialization", "Localization", "Ai", "Authoring", "Mcp" };
 
@@ -25,7 +25,7 @@ public class LayerGuardTests
         var folder = Path.Combine(RepoRoot(), "addons", "dialogkit", layer);
         if (!Directory.Exists(folder)) return;
         var offenders = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"^\s*using\s+(static\s+)?Godot\b", RegexOptions.Multiline))
+            .Where(f => UsingGodot().IsMatch(File.ReadAllText(f)))
             .Select(f => Path.GetRelativePath(RepoRoot(), f))
             .ToList();
         Assert.True(offenders.Count == 0, "Godot used in pure layer: " + string.Join(", ", offenders));
@@ -37,7 +37,7 @@ public class LayerGuardTests
     public void NoGameSpecificReferences()
     {
         var root = RepoRoot();
-        var banned = new Regex(@"heroquest|delver|\bHQ[A-Z]", RegexOptions.IgnoreCase);
+        var banned = BannedNames();
         var dirs = new[] { "addons", "docs", "demo", "mcp-server", "tests" }.Select(d => Path.Combine(root, d)).Where(Directory.Exists);
         var offenders = dirs
             .SelectMany(d => Directory.EnumerateFiles(d, "*.*", SearchOption.AllDirectories))
@@ -50,4 +50,10 @@ public class LayerGuardTests
             .ToList();
         Assert.True(offenders.Count == 0, "Game-specific reference in: " + string.Join(", ", offenders));
     }
+
+    [GeneratedRegex(@"^\s*using\s+(static\s+)?Godot\b", RegexOptions.Multiline)]
+    private static partial Regex UsingGodot();
+
+    [GeneratedRegex(@"heroquest|delver|\bHQ[A-Z]", RegexOptions.IgnoreCase)]
+    private static partial Regex BannedNames();
 }
