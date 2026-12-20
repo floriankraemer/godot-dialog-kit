@@ -68,7 +68,7 @@ public sealed class AiLineSynthesizer : ILineSynthesizer
         {
             if (t.Length < 2 || t[0] != open || t[^1] != close) continue;
             var inner = t[1..^1];
-            if (inner.IndexOf(open) >= 0 || inner.IndexOf(close) >= 0) continue; // quotes inside: not a wrapper
+            if (inner.Contains(open) || inner.Contains(close)) continue; // quotes inside: not a wrapper
             return inner.Trim();
         }
         return t;

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System;
 using System.Collections.Generic;
 
@@ -13,6 +14,7 @@ namespace DialogKit.Core;
 /// </summary>
 public sealed class ConventionVoiceResolver : IVoiceResolver
 {
+    private static readonly SearchValues<char> LocaleSeparators = SearchValues.Create("_-");
     public const string DefaultPattern = "res://voice/{locale}/{key}";
     public static readonly IReadOnlyList<string> DefaultExtensions = new[] { ".ogg", ".wav", ".mp3" };
 
@@ -58,7 +60,7 @@ public sealed class ConventionVoiceResolver : IVoiceResolver
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         if (locale.Length > 0 && seen.Add(locale)) yield return locale;
-        var cut = locale.IndexOfAny(new[] { '_', '-' });
+        var cut = locale.AsSpan().IndexOfAny(LocaleSeparators);
         if (cut > 0 && seen.Add(locale[..cut])) yield return locale[..cut];
         if (!string.IsNullOrEmpty(FallbackLocale) && seen.Add(FallbackLocale)) yield return FallbackLocale;
         if (seen.Count == 0) yield return "";

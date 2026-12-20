@@ -31,7 +31,7 @@ public sealed partial class GraphEditor
         Edit($"Set jump '{nodeId}'", new[] { nodeId }, graph => ReplaceInGraph(graph, jump with { GraphId = otherGraph, NodeId = targetNodeId }));
     }
 
-    private DialogNode Rewire(DialogNode node, string port, string? to)
+    private static DialogNode Rewire(DialogNode node, string port, string? to)
     {
         switch (node)
         {

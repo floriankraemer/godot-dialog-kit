@@ -15,6 +15,7 @@ namespace DialogKit.Serialization;
 /// </summary>
 public static class DialogSaveJson
 {
+    private static readonly SearchValues<char> FloatMarkers = SearchValues.Create(".eE");
     /// <exception cref="ArgumentException">A variable value is not null, bool, long, double or string, or a number is not finite.</exception>
     public static string Write(DialogSaveData data)
     {
@@ -205,7 +206,7 @@ public static class DialogSaveJson
     {
         if (!double.IsFinite(value)) throw new ArgumentException($"{name}: {value} cannot be saved; only finite numbers are supported.");
         var text = value.ToString("R", CultureInfo.InvariantCulture);
-        if (text.IndexOfAny(new[] { '.', 'E', 'e' }) < 0) text += ".0";
+        if (text.AsSpan().IndexOfAny(FloatMarkers) < 0) text += ".0";
         w.WritePropertyName(name);
         w.WriteRawValue(text);
     }
@@ -273,7 +274,7 @@ public static class DialogSaveJson
     private static object ReadNumber(JsonElement e)
     {
         var raw = e.GetRawText();
-        var isInteger = raw.IndexOfAny(new[] { '.', 'e', 'E' }) < 0;
+        var isInteger = raw.AsSpan().IndexOfAny(FloatMarkers) < 0;
         if (isInteger && long.TryParse(raw, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var l)) return l;
         return e.GetDouble();
     }

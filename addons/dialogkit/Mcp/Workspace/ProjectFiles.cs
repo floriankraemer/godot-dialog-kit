@@ -1,3 +1,4 @@
+using System.Buffers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,6 +12,7 @@ namespace DialogKit.Mcp;
 /// </summary>
 public sealed class FileSystemProjectFiles : IProjectFiles
 {
+    private static readonly SearchValues<char> InvalidSegmentChars = SearchValues.Create(":\\\0");
     public const string Scheme = "res://";
 
     private readonly string _root;
@@ -27,7 +29,7 @@ public sealed class FileSystemProjectFiles : IProjectFiles
         if (resPath is null || !resPath.StartsWith(Scheme, StringComparison.Ordinal)) return false;
         var segments = resPath[Scheme.Length..].Split('/');
         foreach (var s in segments)
-            if (s.Length == 0 || s is "." or ".." || s.IndexOfAny(new[] { ':', '\\', '\0' }) >= 0) return false;
+            if (s.Length == 0 || s is "." or ".." || s.AsSpan().IndexOfAny(InvalidSegmentChars) >= 0) return false;
         var full = Path.GetFullPath(Path.Combine(_root, string.Join(Path.DirectorySeparatorChar, segments)));
         var rootWithSeparator = _root.EndsWith(Path.DirectorySeparatorChar) ? _root : _root + Path.DirectorySeparatorChar;
         if (!full.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase)) return false;

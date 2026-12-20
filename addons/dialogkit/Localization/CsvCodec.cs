@@ -1,3 +1,5 @@
+using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,6 +9,7 @@ namespace DialogKit.Localization;
 /// <summary>RFC 4180 CSV parsing and formatting (quotes doubled, quoted fields may hold commas and newlines).</summary>
 internal static class CsvCodec
 {
+    private static readonly SearchValues<char> NeedsQuoting = SearchValues.Create(",\"\r\n");
     /// <summary>Splits CSV text into rows of unescaped fields. Accepts LF and CRLF; a leading BOM is ignored.</summary>
     public static List<List<string>> Parse(string csv)
     {
@@ -90,5 +93,5 @@ internal static class CsvCodec
         field.Length > 1 && field[0] == '\'' && NeedsGuard(field[1..]) ? field[1..] : field;
 
     private static string Escape(string field) =>
-        field.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0 ? "\"" + field.Replace("\"", "\"\"") + "\"" : field;
+        field.AsSpan().IndexOfAny(NeedsQuoting) >= 0 ? "\"" + field.Replace("\"", "\"\"") + "\"" : field;
 }

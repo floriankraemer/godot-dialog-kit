@@ -135,7 +135,7 @@ public sealed partial class GraphEditor
     {
         var anchor = SelectedNodeId is not null && g.FindNode(SelectedNodeId) is not null
             ? SelectedNodeId
-            : g.Nodes.LastOrDefault()?.Id;
+            : (g.Nodes.Count > 0 ? g.Nodes[^1].Id : null);
         return anchor is not null && g.Layout.TryGetValue(anchor, out var p) ? new NodePosition(p.X + DefaultColumnWidth, p.Y) : new NodePosition(0, 0);
     }
 
