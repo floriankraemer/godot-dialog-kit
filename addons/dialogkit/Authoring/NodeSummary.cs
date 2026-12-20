@@ -6,7 +6,7 @@ using DialogKit.Core;
 namespace DialogKit.Authoring;
 
 /// <summary>Short multi-line text describing a node, for node bodies in graph views and MCP output.</summary>
-public static class NodeSummary
+public static partial class NodeSummary
 {
     private const int PreviewLength = 60;
 
@@ -62,7 +62,10 @@ public static class NodeSummary
         return raw.Length == 0 ? "(empty)" : Truncate(Collapse(raw));
     }
 
-    private static string Collapse(string s) => Regex.Replace(s, @"\s+", " ").Trim();
+    [GeneratedRegex(@"\s+", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Whitespace();
+
+    private static string Collapse(string s) => Whitespace().Replace(s, " ").Trim();
 
     private static string Truncate(string s) => s.Length <= PreviewLength ? s : s[..PreviewLength] + "…";
 }

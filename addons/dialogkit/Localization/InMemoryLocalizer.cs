@@ -1,3 +1,4 @@
+using System.Buffers;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,9 +12,11 @@ namespace DialogKit.Localization;
 /// <c>de_AT</c>: <c>de_AT</c>, then <c>de</c>, then the authored <see cref="LocalizedText.Fallback"/>.
 /// Empty translations count as missing. Placeholders <c>{name}</c> are replaced from args; unknown ones are kept.
 /// </summary>
-public sealed class InMemoryLocalizer : ILocalizer
+public sealed partial class InMemoryLocalizer : ILocalizer
 {
-    private static readonly Regex Placeholder = new(@"\{([^{}]+)\}", RegexOptions.Compiled);
+    private static readonly SearchValues<char> LocaleSeparators = SearchValues.Create("_-");
+    [GeneratedRegex(@"\{([^{}]+)\}", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex PlaceholderRegex();
 
     private readonly LocalizationTable _table;
 
@@ -27,7 +30,7 @@ public sealed class InMemoryLocalizer : ILocalizer
     public string Translate(LocalizedText text, string locale, IReadOnlyDictionary<string, object?>? args = null)
     {
         var translated = Lookup(text.Key, locale) ?? text.Fallback;
-        return args is null ? translated : Placeholder.Replace(translated, m => Replacement(m, args));
+        return args is null ? translated : PlaceholderRegex().Replace(translated, m => Replacement(m, args));
     }
 
     /// <inheritdoc />
@@ -52,7 +55,7 @@ public sealed class InMemoryLocalizer : ILocalizer
         while (current.Length > 0)
         {
             yield return current;
-            var cut = current.LastIndexOfAny(new[] { '_', '-' });
+            var cut = current.AsSpan().LastIndexOfAny(LocaleSeparators);
             if (cut < 0) yield break;
             current = current[..cut];
         }

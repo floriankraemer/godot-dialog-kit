@@ -9,7 +9,7 @@ using DialogKit.Core;
 namespace DialogKit.Ai;
 
 /// <summary>Scripted provider for tests, demos and offline play. Records every request it receives.</summary>
-public sealed class MockAiProvider : IDialogAiProvider
+public sealed partial class MockAiProvider : IDialogAiProvider
 {
     private readonly Func<AiRequest, string> _responder;
     private readonly List<AiRequest> _requests = new();
@@ -33,10 +33,13 @@ public sealed class MockAiProvider : IDialogAiProvider
         return Task.FromResult(new AiResponse(_responder(request), "end_turn"));
     }
 
+    [GeneratedRegex(@"\S+\s*", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Words();
+
     public async IAsyncEnumerable<string> StreamAsync(AiRequest request, [EnumeratorCancellation] CancellationToken ct = default)
     {
         var text = (await CompleteAsync(request, ct).ConfigureAwait(false)).Text;
-        foreach (Match m in Regex.Matches(text, @"\S+\s*"))
+        foreach (Match m in Words().Matches(text))
         {
             ct.ThrowIfCancellationRequested();
             yield return m.Value;
