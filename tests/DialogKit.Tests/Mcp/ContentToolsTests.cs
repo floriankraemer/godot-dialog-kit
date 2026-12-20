@@ -94,7 +94,7 @@ public class ContentToolsTests
         Assert.Contains("valid id", McpKit.Fail(host, "dialog_upsert_character", "{\"character\":{\"id\":\"../evil\"}}"));
         Assert.Contains("nodes", McpKit.Fail(host, "dialog_upsert_dialog", "{\"dialog\":{\"id\":\"d\",\"entry\":\"a\",\"nodes\":[{\"id\":\"a\",\"type\":\"bogus\"}]}}"));
         Assert.Null(ws.Read(ContentKind.Graph, "d"));
-        Assert.Equal(1, ws.List(ContentKind.Character).Count);
+        Assert.Single(ws.List(ContentKind.Character));
     }
 
     [Fact]
