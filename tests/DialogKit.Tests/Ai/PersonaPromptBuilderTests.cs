@@ -1,3 +1,4 @@
+using System;
 using DialogKit.Ai;
 using DialogKit.Core;
 using Xunit;
@@ -17,7 +18,7 @@ public class PersonaPromptBuilderTests
     [Fact]
     public void MinimalInputOmitsEmptySections()
     {
-        var input = new PromptInput("Bob", Persona.Empty, null, 0, "", "", new QuestContext[0], "en", null);
+        var input = new PromptInput("Bob", Persona.Empty, null, 0, "", "", Array.Empty<QuestContext>(), "en", null);
         var expected =
             "# Character\nYou are Bob.\n\n" +
             "# Language\nReply in English (locale \"en\").\n\n" +
@@ -61,7 +62,7 @@ public class PersonaPromptBuilderTests
     [Fact]
     public void UnknownLocaleUsesCodeAndOutputIsDeterministic()
     {
-        var input = new PromptInput("Bob", Persona.Empty, null, 0, "", "", new QuestContext[0], "xx-YY", null);
+        var input = new PromptInput("Bob", Persona.Empty, null, 0, "", "", Array.Empty<QuestContext>(), "xx-YY", null);
         var b = new PersonaPromptBuilder();
         Assert.Contains("Reply in the language with locale code \"xx-YY\".", b.BuildSystemPrompt(input));
         Assert.Equal(b.BuildSystemPrompt(input), b.BuildSystemPrompt(input));

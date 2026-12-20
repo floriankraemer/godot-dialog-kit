@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,7 +14,11 @@ public class DialogDatabaseTests : System.IDisposable
     private readonly DialogJsonSerializer _s = new();
 
     public DialogDatabaseTests() => Directory.CreateDirectory(_dir);
-    public void Dispose() => Directory.Delete(_dir, true);
+    public void Dispose()
+    {
+        Directory.Delete(_dir, true);
+        GC.SuppressFinalize(this);
+    }
 
     [Fact]
     public void Database_stores_replaces_and_removes()
@@ -118,7 +123,11 @@ public class ContentLoaderIdAndSizeTests : System.IDisposable
     private readonly DialogJsonSerializer _s = new();
 
     public ContentLoaderIdAndSizeTests() => Directory.CreateDirectory(_dir);
-    public void Dispose() => Directory.Delete(_dir, true);
+    public void Dispose()
+    {
+        Directory.Delete(_dir, true);
+        GC.SuppressFinalize(this);
+    }
 
     private sealed class ListSource : IContentSource
     {

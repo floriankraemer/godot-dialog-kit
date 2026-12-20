@@ -1,0 +1,18 @@
+root = true
+
+[*.cs]
+# CA1859 (use concrete types for private members) is a devirtualization micro-optimization. The flagged members are
+# private helpers/fields that deliberately expose a port/abstraction (IReadOnlyList<T>, IDialogSerializer, Control, ...)
+# so implementations can change; none is on a hot path.
+dotnet_diagnostic.CA1859.severity = none
+
+# CA1861 (constant arrays as arguments): MCP tool catalogs build their schemas once at registration, so the "allocation
+# per call" the rule fears does not happen there.
+[addons/dialogkit/Mcp/Tools/**.cs]
+dotnet_diagnostic.CA1861.severity = none
+
+# Tests: inline expected arrays, test-method instance members (xUnit/Godot test runner discovers instance methods) and
+# similar patterns are clearer than hoisting dozens of one-use static fields.
+[{tests,tools}/**.cs]
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1822.severity = none

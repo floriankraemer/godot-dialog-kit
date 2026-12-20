@@ -229,7 +229,7 @@ public class DialogJsonSerializerTests
     [Fact]
     public void Format_exception_is_a_dialog_exception()
     {
-        Assert.IsAssignableFrom<DialogException>(new DialogFormatException("p", "m"));
+        Assert.IsType<DialogException>(new DialogFormatException("p", "m"), exactMatch: false);
     }
 
     [Fact]

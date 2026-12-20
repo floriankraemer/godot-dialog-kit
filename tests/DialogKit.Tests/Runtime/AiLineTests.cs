@@ -58,7 +58,9 @@ public class AiLineTests
     [Fact]
     public async Task Timeout_FallsBack_EvenIfSynthesizerIgnoresToken()
     {
+#pragma warning disable CA2016 // the test deliberately ignores the cancellation token: the timeout must still fall back
         var syn = new FakeSynthesizer { Behavior = async (_, _) => { await Task.Delay(TimeSpan.FromSeconds(30)); return "late"; } };
+#pragma warning restore CA2016
         using var f = new RuntimeFixture(syn, aiTimeout: TimeSpan.FromMilliseconds(50), graphs: AiGraph());
         var step = Assert.IsType<LineStep>(await f.Session().StartAsync());
         Assert.Equal("fallback text", step.Text);

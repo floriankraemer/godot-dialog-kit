@@ -56,7 +56,7 @@ public class AiToolsTests
         Assert.Equal("Move along, citizen.", (string)data["text"]!);
         var request = Assert.Single(ai.Requests);
         Assert.Contains("A gruff guard.", request.SystemPrompt);
-        Assert.Contains("Tell them to leave", request.Messages.Last().Content);
+        Assert.Contains("Tell them to leave", request.Messages[^1].Content);
         Assert.Null(data["applied"]);
     }
 

@@ -38,7 +38,7 @@ public class InMemoryVariableStoreTests
     {
         var store = new InMemoryVariableStore();
         store.Set(Key("list"), new List<int> { 1, 2 });
-        var value = Assert.IsAssignableFrom<IReadOnlyList<object?>>(store.Get(Key("list")));
+        var value = Assert.IsType<IReadOnlyList<object?>>(store.Get(Key("list")), exactMatch: false);
         Assert.Equal(new object?[] { 1.0, 2.0 }, value);
     }
 

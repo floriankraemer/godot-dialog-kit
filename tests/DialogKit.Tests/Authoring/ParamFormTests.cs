@@ -80,7 +80,7 @@ public class ParamFormBuilderTests
         var v = ParamFormBuilder.Parse(F(ParamType.Any), "{\"a\":1,\"b\":[true,\"x\",null],\"c\":{\"d\":2}}");
         var bag = Assert.IsType<ParamBag>(v);
         Assert.Equal(1d, bag["a"]);
-        var list = Assert.IsAssignableFrom<System.Collections.Generic.IReadOnlyList<object?>>(bag["b"]);
+        var list = Assert.IsType<System.Collections.Generic.IReadOnlyList<object?>>(bag["b"], exactMatch: false);
         Assert.Equal(new object?[] { true, "x", null }, list);
         Assert.Equal(2d, ((ParamBag)bag["c"]!)["d"]);
         Assert.Equal(3d, ParamFormBuilder.Parse(F(ParamType.Any), "3"));

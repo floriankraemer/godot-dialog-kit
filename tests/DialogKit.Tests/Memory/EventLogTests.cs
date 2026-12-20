@@ -39,6 +39,6 @@ public class EventLogTests
     {
         var log = new EventLog(new DialogEventBus());
         log.Dispose();
-        log.Dispose();
+        Assert.Null(Record.Exception(() => log.Dispose()));
     }
 }

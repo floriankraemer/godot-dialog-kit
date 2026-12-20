@@ -34,7 +34,7 @@ public class TestEditorPanel
         t.Eq(string.Join(",", f.Panel.View.NodeIds), "greet,ask,reward,bye", "one GraphNode per node");
         var ask = f.Panel.View.GetGraphNode("ask")!;
         t.Check(ask.Title.Contains("ask") && ask.Title.Contains("choice"), "title has id and kind");
-        t.Check(f.Panel.View.GetGraphNode("greet")!.Title.StartsWith(">"), "entry node is marked");
+        t.Check(f.Panel.View.GetGraphNode("greet")!.Title.StartsWith('>'), "entry node is marked");
         t.Eq(ask.GetChildCount(), 3, "choice node: body + one slot per option");
         t.Check(ask.IsSlotEnabledLeft(0), "input slot");
         t.Check(ask.IsSlotEnabledRight(1) && ask.IsSlotEnabledRight(2), "output slots");
@@ -54,7 +54,7 @@ public class TestEditorPanel
         view.HandleConnectionRequest(f.NameOf("greet"), 0, f.NameOf("bye"), 0);
         t.Eq(((LineNode)ed.Graph.FindNode("greet")!).Next, "bye", "connection_request connects");
         t.Check(view.DrawnConnections().Contains(("greet", "next", "bye")), "view redrawn after connect");
-        t.Check(ed.IsDirty && f.Panel.TitleText.EndsWith("*"), "dirty marker in the title");
+        t.Check(ed.IsDirty && f.Panel.TitleText.EndsWith('*'), "dirty marker in the title");
         f.Panel.Undo();
         t.Eq(((LineNode)ed.Graph.FindNode("greet")!).Next, "ask", "undo restores connection");
         t.Check(view.DrawnConnections().Contains(("greet", "next", "ask")), "view redrawn after undo");

@@ -1,3 +1,4 @@
+using System;
 using DialogKit.Ai;
 using DialogKit.Core;
 using DialogKit.Tests.Ai.Fakes;
@@ -37,7 +38,7 @@ public class PromptInputFactoryTests
     {
         var w = new AiTestWorld();
         var ch = new CharacterDef { Id = "bob", Name = new LocalizedText("", "Bob") };
-        var input = PromptInputFactory.From(w.Context(ch), new string[0]);
+        var input = PromptInputFactory.From(w.Context(ch), Array.Empty<string>());
         Assert.Null(input.FactionName);
         Assert.Equal("Bob", input.CharacterName);
     }
@@ -46,7 +47,7 @@ public class PromptInputFactoryTests
     public void MissingCharacterFallsBackToGenericName()
     {
         var w = new AiTestWorld();
-        var input = PromptInputFactory.From(w.Context(null), new string[0]);
+        var input = PromptInputFactory.From(w.Context(null), Array.Empty<string>());
         Assert.Equal("the character", input.CharacterName);
         Assert.True(input.Persona.IsEmpty);
     }

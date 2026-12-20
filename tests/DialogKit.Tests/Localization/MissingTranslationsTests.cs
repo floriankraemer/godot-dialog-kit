@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DialogKit.Core;
 using DialogKit.Localization;
@@ -55,6 +56,6 @@ public class MissingTranslationsTests
     {
         var entries = new[] { new LocalizationEntry("k2", "Two", "ctx") };
 
-        Assert.Empty(MissingTranslations.Find(entries, Localizer(), new string[0]));
+        Assert.Empty(MissingTranslations.Find(entries, Localizer(), Array.Empty<string>()));
     }
 }

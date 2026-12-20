@@ -28,7 +28,7 @@ public class DialogEventBusTests
     [Fact]
     public void PublishWithNoSubscribersDoesNothing()
     {
-        new DialogEventBus().Publish(Event("a"));
+        Assert.Null(Record.Exception(() => new DialogEventBus().Publish(Event("a"))));
     }
 
     [Fact]
@@ -49,8 +49,8 @@ public class DialogEventBusTests
         var bus = new DialogEventBus();
         var subscription = bus.Subscribe(null, _ => { });
         subscription.Dispose();
-        subscription.Dispose();
-        bus.Publish(Event("a"));
+        Assert.Null(Record.Exception(() => subscription.Dispose()));
+        Assert.Null(Record.Exception(() => bus.Publish(Event("a"))));
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public class DialogEventBusTests
     {
         var bus = new DialogEventBus();
         bus.Subscribe(null, _ => { });
-        bus.Publish(Event("a"));
+        Assert.Null(Record.Exception(() => bus.Publish(Event("a"))));
     }
 
     [Fact]
