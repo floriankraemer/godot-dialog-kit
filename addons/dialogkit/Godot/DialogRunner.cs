@@ -75,9 +75,9 @@ public partial class DialogRunner : Node
     public void Restore(DialogSnapshot snapshot) =>
         Begin(e => e.Restore(snapshot), s => s.Current is { } c ? Task.FromResult(c) : s.StartAsync(snapshot.NodeId));
 
-    public void Advance() => Drive(s => s.AdvanceAsync());
+    public void Advance() => _ = Drive(s => s.AdvanceAsync());
 
-    public void Choose(string optionId) => Drive(s => s.ChooseAsync(optionId));
+    public void Choose(string optionId) => _ = Drive(s => s.ChooseAsync(optionId));
 
     public override void _EnterTree() => AddToGroup(GroupName);
 
@@ -105,7 +105,7 @@ public partial class DialogRunner : Node
         }
         var id = Session.SessionId;
         _subscription = _engine.Services.Events.Subscribe(null, e => Forward(id, e));
-        Drive(first);
+        _ = Drive(first);
     }
 
     private void Forward(string sessionId, DialogEvent e)
@@ -114,7 +114,7 @@ public partial class DialogRunner : Node
         EmitSignal(SignalName.DialogEventRaised, e.Name, VariantConversion.ToDictionary(e.Payload));
     }
 
-    private async void Drive(Func<IDialogSession, Task<DialogStep>> call)
+    private async Task Drive(Func<IDialogSession, Task<DialogStep>> call)
     {
         var session = Session;
         if (session == null) { Report("No dialog is running."); return; }

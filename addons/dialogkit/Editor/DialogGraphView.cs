@@ -152,6 +152,7 @@ public partial class DialogGraphView : GraphEdit
     /// Zooms and scrolls so that all nodes are visible (never zooms in beyond 100%). Asks again on the next frames while the view
     /// or its nodes have no size yet, so it can be called right after opening a dialog.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S3168:\"async\" methods should not return \"void\"", Justification = "Public fire-and-forget API (cannot change the signature); body awaits Godot frame signals and has no exception-bearing work to observe.")]
     public async void FitToViewWhenReady()
     {
         var token = ++_fitToken;

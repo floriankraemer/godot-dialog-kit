@@ -38,6 +38,7 @@ internal readonly struct JsonNodeReader
     {
         var n = Raw(key);
         if (n is null) return null;
+#pragma warning disable S1244 // exact integrality test: a value is whole iff it equals its floor
         return n is JsonValue v && v.TryGetValue<string>(out var s) ? s : throw Fail(key, "Expected a string.");
     }
 
@@ -54,6 +55,7 @@ internal readonly struct JsonNodeReader
         if (n is null) return fallback;
         return n is JsonValue v && v.TryGetValue<double>(out var d) && d == Math.Floor(d) && Math.Abs(d) < int.MaxValue
             ? (int)d : throw Fail(key, "Expected an integer.");
+#pragma warning restore S1244
     }
 
     public JsonNodeReader? OptObject(string key)

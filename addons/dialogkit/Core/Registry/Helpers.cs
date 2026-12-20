@@ -16,6 +16,7 @@ public static class Comparison
         if (op is not ("<" or "<=" or "==" or "!=" or ">=" or ">"))
             throw new DialogException($"Unknown comparison operator '{op}'.");
 
+#pragma warning disable S1244 // exact numeric ==/!= is the authored comparison semantics (and must stay backward compatible)
         if (TryNumber(left, out var l) && TryNumber(right, out var r))
             return op switch
             {
@@ -26,6 +27,7 @@ public static class Comparison
                 ">=" => l >= r,
                 _ => l > r,
             };
+#pragma warning restore S1244
 
         var equal = left is string ls && right is string rs ? string.Equals(ls, rs, StringComparison.Ordinal) : Equals(left, right);
         return op switch { "==" => equal, "!=" => !equal, _ => false };

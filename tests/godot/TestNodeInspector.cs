@@ -1,4 +1,5 @@
 #if TOOLS
+using System;
 using System.Linq;
 using DialogKit.Core;
 using DialogKit.Editor;
@@ -257,7 +258,7 @@ public class TestNodeInspector
         Type(f.Find<TextEdit>("fac_name_fallback"), "The Guild");
         Press(f.Find<Button>("save_content"));
         var fac = f.Serializer.ReadFaction(f.Workspace.Read(ContentKind.Faction, "guild")!);
-        t.Check(fac.Relations.ContainsKey("rivals") && fac.Relations["rivals"] == -0.5 && fac.Name.Fallback == "The Guild", "faction relations saved");
+        t.Check(fac.Relations.ContainsKey("rivals") && Math.Abs(fac.Relations["rivals"] - -0.5) < 1e-9 && fac.Name.Fallback == "The Guild", "faction relations saved");
         Press(f.Find<Button>("relation_remove_0"));
         Press(f.Find<Button>("save_content"));
         t.Eq(f.Serializer.ReadFaction(f.Workspace.Read(ContentKind.Faction, "guild")!).Relations.Count, 0, "relation removed");

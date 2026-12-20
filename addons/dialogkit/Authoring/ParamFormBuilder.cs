@@ -68,7 +68,9 @@ public static class ParamFormBuilder
     private static double ParseInteger(FieldDescriptor field, string text)
     {
         var d = ParseNumber(field, text);
+#pragma warning disable S1244 // exact integrality test: a value is whole iff it equals its floor
         return d == Math.Floor(d) ? d : throw Bad(field, "must be a whole number");
+#pragma warning restore S1244
     }
 
     private static string ParseChoice(FieldDescriptor field, string text) =>
